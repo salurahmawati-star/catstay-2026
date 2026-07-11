@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
+use App\Models\WebsiteSetting;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Cache;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +44,17 @@ class AppServiceProvider extends ServiceProvider
         };
         MountableAction::configureUsing(function (MountableAction $action) {
             $action->modalFooterActionsAlignment(Alignment::Right);
+        });
+        
+        View::composer('frontend.*', function ($view) {
+
+            $view->with(
+                'websiteSetting',
+                Cache::rememberForever('website_setting', function () {
+                    return WebsiteSetting::first();
+                })
+            );
+
         });
     }
 }

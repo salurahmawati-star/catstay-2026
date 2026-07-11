@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,16 +13,26 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::firstOrCreate(
+        // Super Admin
+        $admin = User::firstOrCreate(
             ['email' => 'admin@admin.com'],
-            ['name' => 'Super Admin', 'password' => Hash::make('password')]
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make('password'),
+            ]
         );
-        $user->assignRole('super_admin');
 
-        $user = User::firstOrCreate(
-            ['email' => 'user@admin.com'],
-            ['name' => 'User Account', 'password' => Hash::make('password')]
+        $admin->assignRole('super_admin');
+
+        // Customer
+        $customer = User::firstOrCreate(
+            ['email' => 'customer@catstay.com'],
+            [
+                'name' => 'Customer',
+                'password' => Hash::make('password'),
+            ]
         );
-        $user->assignRole('user');
+
+        $customer->assignRole('customer');
     }
 }
