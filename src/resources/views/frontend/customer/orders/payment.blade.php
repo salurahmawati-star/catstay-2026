@@ -136,7 +136,7 @@
 
                         <td>
 
-                            <strong>1234567890</strong>
+                            <strong>8881147505</strong>
 
                         </td>
 
@@ -152,7 +152,7 @@
 
                         <td>
 
-                            CatStay Indonesia
+                            Salu Rahmawati
 
                         </td>
 

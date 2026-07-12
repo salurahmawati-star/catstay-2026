@@ -43,18 +43,22 @@ class CatController extends Controller
             $photo = $request->file('photo')->store('cats', 'public');
         }
 
-        Cat::create([
-            'user_id' => Auth::id(),
-            'name' => $request->name,
-            'breed' => $request->breed,
-            'age' => $request->age,
-            'age_type' => $request->age_type,
-            'gender' => $request->gender,
-            'weight' => $request->weight,
-            'health_condition' => $request->health_condition,
-            'special_note' => $request->special_note,
-            'photo' => $photo,
-        ]);
+        $data = $request->only([
+        'name',
+        'breed',
+        'age',
+        'age_type',
+        'gender',
+        'weight',
+        'health_condition',
+        'special_note',
+    ]);
+
+    if ($request->hasFile('photo')) {
+        $data['photo'] = $request->file('photo')->store('cats', 'public');
+    }
+
+    $cat->update($data);
 
         return redirect()->route('customer.cats.index')
             ->with('success', 'Data kucing berhasil ditambahkan.');

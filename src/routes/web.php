@@ -5,6 +5,7 @@ use App\Http\Controllers\Frontend\CatController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\OrderController;
 use App\Http\Controllers\Frontend\ServiceController;
+use App\Http\Controllers\OrderReportController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 
@@ -85,6 +86,7 @@ Route::middleware('auth')
 
         Route::put('/profile', [AuthController::class, 'updateProfile'])
             ->name('customer.profile.update');
+
         /*
         |--------------------------------------------------------------------------
         | Kucing
@@ -126,7 +128,7 @@ Route::middleware('auth')
 
         Route::get('/orders/{order}', [OrderController::class, 'show'])
             ->name('customer.orders.show');
-        
+
         Route::get('/orders/{order}/payment', [OrderController::class, 'payment'])
             ->name('customer.orders.payment');
 
@@ -151,6 +153,19 @@ Route::middleware('auth')
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
     });
+
+/*
+|--------------------------------------------------------------------------
+| EXPORT PDF (ADMIN)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/admin/orders/export-pdf', [OrderReportController::class, 'export'])
+        ->name('orders.export.pdf');
+
+});
 
 /*
 |--------------------------------------------------------------------------

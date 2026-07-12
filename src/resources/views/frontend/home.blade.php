@@ -32,9 +32,9 @@
             @if($websiteSetting?->hero_image)
 
                 <img
-                    src="{{ asset('storage/' . $websiteSetting->hero_image) }}"
-                    alt="Hero Image"
-                    class="hero-cat-image">
+                src="{{ asset('storage/' . $websiteSetting->hero_image) }}?v={{ $websiteSetting->updated_at?->timestamp }}"
+                alt="Hero Image"
+                class="hero-cat-image">
 
             @endif
 
