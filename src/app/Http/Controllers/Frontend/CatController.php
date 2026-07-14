@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class CatController extends Controller
 {
@@ -25,7 +26,7 @@ class CatController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|max:100',
             'breed' => 'required|max:100',
             'age' => 'required|integer|min:0',
@@ -37,28 +38,13 @@ class CatController extends Controller
             'photo' => 'nullable|image|max:2048',
         ]);
 
-        $photo = null;
+        $data['user_id'] = Auth::id();
 
         if ($request->hasFile('photo')) {
-            $photo = $request->file('photo')->store('cats', 'public');
+            $data['photo'] = $request->file('photo')->store('cats', 'public');
         }
 
-        $data = $request->only([
-        'name',
-        'breed',
-        'age',
-        'age_type',
-        'gender',
-        'weight',
-        'health_condition',
-        'special_note',
-    ]);
-
-    if ($request->hasFile('photo')) {
-        $data['photo'] = $request->file('photo')->store('cats', 'public');
-    }
-
-    $cat->update($data);
+        Cat::create($data);
 
         return redirect()->route('customer.cats.index')
             ->with('success', 'Data kucing berhasil ditambahkan.');
@@ -75,7 +61,7 @@ class CatController extends Controller
     {
         abort_if($cat->user_id !== Auth::id(), 403);
 
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|max:100',
             'breed' => 'required|max:100',
             'age' => 'required|integer|min:0',
@@ -84,18 +70,18 @@ class CatController extends Controller
             'weight' => 'required|numeric|min:0',
             'health_condition' => 'nullable',
             'special_note' => 'nullable',
+            'photo' => 'nullable|image|max:2048',
         ]);
 
-        $cat->update($request->only([
-            'name',
-            'breed',
-            'age',
-            'age_type',
-            'gender',
-            'weight',
-            'health_condition',
-            'special_note',
-        ]));
+        if ($request->hasFile('photo')) {
+            if ($cat->photo && Storage::disk('public')->exists($cat->photo)) {
+                Storage::disk('public')->delete($cat->photo);
+            }
+
+            $data['photo'] = $request->file('photo')->store('cats', 'public');
+        }
+
+        $cat->update($data);
 
         return redirect()->route('customer.cats.index')
             ->with('success', 'Data kucing berhasil diperbarui.');
@@ -104,6 +90,10 @@ class CatController extends Controller
     public function destroy(Cat $cat)
     {
         abort_if($cat->user_id !== Auth::id(), 403);
+
+        if ($cat->photo && Storage::disk('public')->exists($cat->photo)) {
+            Storage::disk('public')->delete($cat->photo);
+        }
 
         $cat->delete();
 
